@@ -6,7 +6,9 @@
 
 - 启动一个 `1000 x 700` 的 Electron 窗口
 - 在页面中显示 Chrome、Node.js 和 Electron 的版本信息
-- 通过 `ipcRenderer.invoke` 和 `ipcMain.handle` 完成 `ping` / `pong` 通信
+- 演示渲染进程到主进程的单向消息（`send` / `on`）
+- 演示渲染进程与主进程的双向请求（`invoke` / `handle`）
+- 演示主进程定时向渲染进程主动推送消息（`webContents.send`）
 - 启用 `contextIsolation`，并关闭渲染进程的 `nodeIntegration`
 
 ## 环境要求
@@ -45,29 +47,20 @@ npm run package
 ├── preload.js     # 预加载脚本：通过 contextBridge 暴露受限 API
 ├── index.html     # 渲染进程页面
 ├── renderer.js    # 渲染进程逻辑
+├── styles.css     # 页面样式
 ├── forge.config.js # Electron Forge 配置
 └── package.json   # 项目配置与 npm 脚本
 ```
 
-## IPC 示例
+## IPC 演示
 
-主进程在 `index.js` 中注册处理器：
+启动应用后，页面包含三个交互示例：
 
-```js
-ipcMain.handle('ping', () => 'pong')
-```
+1. **单向消息**：点击“发送单向消息”，主进程会在启动应用的终端输出消息。此模式不返回处理结果。
+2. **双向请求**：点击“发送 Ping”，页面通过 `invoke/handle` 等待主进程返回 `pong` 和收到的内容。
+3. **主进程主动推送**：主进程在页面加载完成后每 3 秒推送一条通知，页面收到后更新序号和时间。
 
-预加载脚本在 `preload.js` 中暴露调用方法：
-
-```js
-ping: () => ipcRenderer.invoke('ping')
-```
-
-渲染进程在 `renderer.js` 中调用：
-
-```js
-const response = await window.versions.ping()
-```
+页面只通过 `preload.js` 暴露的 `window.appAPI` 调用具体能力；不会直接访问 Electron 模块或 IPC 通道。通知监听器在页面卸载时会被移除，推送定时器在窗口关闭时会被清理。
 
 ## 许可证
 

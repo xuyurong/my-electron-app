@@ -1,18 +1,8 @@
-<!-- <!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Electron App</title>
-  </head>
-  <body>
-    <h1>Electron 启动成功</h1>
-  </body>
-</html> -->
-<!DOCTYPE html>
-<html>
-  <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'"
@@ -21,13 +11,44 @@
       http-equiv="X-Content-Security-Policy"
       content="default-src 'self'; script-src 'self'"
     >
-    <title>Hello from Electron renderer!</title>
+    <link rel="stylesheet" href="./styles.css">
+    <title>Electron IPC 示例</title>
   </head>
   <body>
-    <h1>Hello from Electron renderer!</h1>
-    <p>👋</p>
-    <p id="info"></p>
-    <p id="msg"></p>
+    <header>
+      <h1>Electron 进程间通信示例</h1>
+      <p>用三个小示例观察渲染进程和主进程之间不同方向的 IPC。</p>
+      <p id="info"></p>
+    </header>
+
+    <main>
+      <section aria-labelledby="one-way-heading">
+        <h2 id="one-way-heading">1. 渲染进程 → 主进程（单向）</h2>
+        <p>发送后不等待回复。主进程收到消息后会在启动应用的终端打印日志。</p>
+        <div class="controls">
+          <input id="one-way-message" type="text" maxlength="200" value="你好，主进程！" aria-label="单向消息内容">
+          <button id="send-one-way" type="button">发送单向消息</button>
+        </div>
+        <p id="one-way-status" role="status" aria-live="polite">尚未发送消息。</p>
+      </section>
+
+      <section aria-labelledby="two-way-heading">
+        <h2 id="two-way-heading">2. 渲染进程 ↔ 主进程（双向）</h2>
+        <p>使用 invoke/handle 请求主进程处理内容，并等待返回结果。</p>
+        <div class="controls">
+          <input id="ping-message" type="text" maxlength="200" value="ping" aria-label="Ping 消息内容">
+          <button id="send-ping" type="button">发送 Ping</button>
+        </div>
+        <p id="ping-result" role="status" aria-live="polite">尚未请求主进程。</p>
+      </section>
+
+      <section aria-labelledby="push-heading">
+        <h2 id="push-heading">3. 主进程 → 渲染进程（主动推送）</h2>
+        <p>主进程每 3 秒主动发送一条通知，不需要页面先发起请求。</p>
+        <p id="notification-status" role="status" aria-live="polite">等待主进程推送…</p>
+      </section>
+    </main>
+
+    <script src="./renderer.js"></script>
   </body>
-  <script src="./renderer.js"></script>
 </html>
